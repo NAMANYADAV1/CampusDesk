@@ -1,0 +1,36 @@
+@baseUrl = http://localhost:5186
+@token = replace-with-a-jwt-from-login
+
+### Register the first user
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "replace-this-password"
+}
+
+###
+
+### Log in and copy the returned token to @token
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "replace-this-password"
+}
+
+###
+
+### List students
+GET {{baseUrl}}/api/students
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+### List courses
+GET {{baseUrl}}/api/courses
+Authorization: Bearer {{token}}
+Accept: application/json
