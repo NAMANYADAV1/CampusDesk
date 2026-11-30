@@ -1,13 +1,27 @@
 @baseUrl = http://localhost:5186
 @token = replace-with-a-jwt-from-login
 
-### Register the first user
+### Register a student account
 POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 
 {
-  "email": "admin@example.com",
-  "password": "replace-this-password"
+  "email": "student@example.com",
+  "password": "replace-this-password",
+  "role": "Student"
+}
+
+###
+
+### Register a teacher account with an invitation code
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "teacher@example.com",
+  "password": "replace-this-password",
+  "role": "Teacher",
+  "teacherInviteCode": "replace-with-server-configured-invite"
 }
 
 ###
@@ -17,20 +31,40 @@ POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "admin@example.com",
+  "email": "teacher@example.com",
   "password": "replace-this-password"
 }
 
 ###
 
-### List students
+### List students (teacher only)
 GET {{baseUrl}}/api/students
 Authorization: Bearer {{token}}
 Accept: application/json
 
 ###
 
-### List courses
+### List courses (teacher or student)
 GET {{baseUrl}}/api/courses
+Authorization: Bearer {{token}}
+Accept: application/json
+
+###
+
+### Create a course (teacher only)
+POST {{baseUrl}}/api/courses
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "courseName": "Introduction to Computing",
+  "description": "Foundations of computing and programming.",
+  "fees": 250
+}
+
+###
+
+### List enrollments (teacher only)
+GET {{baseUrl}}/api/enrollments
 Authorization: Bearer {{token}}
 Accept: application/json

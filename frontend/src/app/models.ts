@@ -46,5 +46,8 @@ export interface EnrollmentRequest {
 export interface AuthResponse {
   token: string;
   email: string;
+  role: UserRole;
   expiresAt: string;
 }
+
+export type UserRole = 'Teacher' | 'Student';

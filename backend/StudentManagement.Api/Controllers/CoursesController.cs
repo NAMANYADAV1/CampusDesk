@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentManagement.Api.DTOs;
 using StudentManagement.Api.Interfaces;
+using StudentManagement.Api.Models;
 
 namespace StudentManagement.Api.Controllers;
 
@@ -23,6 +24,7 @@ public sealed class CoursesController(ICourseService courseService) : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = UserRoles.Teacher)]
     public async Task<ActionResult<CourseResponse>> Create(
         CourseRequest request,
         CancellationToken cancellationToken)
@@ -32,6 +34,7 @@ public sealed class CoursesController(ICourseService courseService) : Controller
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Roles = UserRoles.Teacher)]
     public async Task<ActionResult<CourseResponse>> Update(
         int id,
         CourseRequest request,
@@ -42,6 +45,7 @@ public sealed class CoursesController(ICourseService courseService) : Controller
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Roles = UserRoles.Teacher)]
     public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
     {
         return await courseService.DeleteAsync(id, cancellationToken)

@@ -1,4 +1,5 @@
 using System.IdentityModel.Tokens.Jwt;
+using System.Security.Cryptography;
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Identity;
@@ -16,27 +17,37 @@ namespace StudentManagement.Api.Services;
 public sealed class AuthService(
     ApplicationDbContext dbContext,
     IPasswordHasher<AppUser> passwordHasher,
-    IOptions<JwtOptions> jwtOptions) : IAuthService
+    IOptions<JwtOptions> jwtOptions,
+    IConfiguration configuration) : IAuthService
 {
     private readonly JwtOptions _jwtOptions = jwtOptions.Value;
+    private readonly string? _teacherInviteCode = configuration["Authorization:TeacherInviteCode"];
 
-    public async Task<bool> RegisterAsync(RegisterRequest request, CancellationToken cancellationToken)
+    public async Task<RegisterStatus> RegisterAsync(
+        RegisterRequest request,
+        CancellationToken cancellationToken)
     {
         var email = request.Email.Trim();
         if (await dbContext.Users.AnyAsync(user => user.Email == email, cancellationToken))
         {
-            return false;
+            return RegisterStatus.EmailAlreadyExists;
+        }
+
+        if (request.Role == UserRoles.Teacher && !HasValidTeacherInvite(request.TeacherInviteCode))
+        {
+            return RegisterStatus.TeacherInviteInvalid;
         }
 
         var user = new AppUser
         {
             Email = email,
+            Role = request.Role,
             CreatedAt = DateTime.UtcNow
         };
         user.PasswordHash = passwordHasher.HashPassword(user, request.Password);
         dbContext.Users.Add(user);
         await dbContext.SaveChangesAsync(cancellationToken);
-        return true;
+        return RegisterStatus.Created;
     }
 
     public async Task<AuthResponse?> LoginAsync(LoginRequest request, CancellationToken cancellationToken)
@@ -51,11 +62,12 @@ public sealed class AuthService(
             return null;
         }
 
-        var expiresAt = DateTime.UtcNow.AddMinutes(_jwtOptions.ExpiryMinutes);
+        var expiresAt = DateTimeOffset.UtcNow.AddMinutes(_jwtOptions.ExpiryMinutes);
         var claims = new[]
         {
             new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-            new Claim(ClaimTypes.Email, user.Email)
+            new Claim(ClaimTypes.Email, user.Email),
+            new Claim(ClaimTypes.Role, user.Role)
         };
         var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_jwtOptions.Key));
         var credentials = new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256);
@@ -63,9 +75,22 @@ public sealed class AuthService(
             _jwtOptions.Issuer,
             _jwtOptions.Audience,
             claims,
-            expires: expiresAt,
+            expires: expiresAt.UtcDateTime,
             signingCredentials: credentials);
 
-        return new AuthResponse(new JwtSecurityTokenHandler().WriteToken(token), user.Email, expiresAt);
+        return new AuthResponse(
+            new JwtSecurityTokenHandler().WriteToken(token), user.Email, user.Role, expiresAt);
+    }
+
+    private bool HasValidTeacherInvite(string suppliedCode)
+    {
+        if (string.IsNullOrEmpty(_teacherInviteCode) || string.IsNullOrEmpty(suppliedCode))
+        {
+            return false;
+        }
+
+        return CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(_teacherInviteCode),
+            Encoding.UTF8.GetBytes(suppliedCode));
     }
 }

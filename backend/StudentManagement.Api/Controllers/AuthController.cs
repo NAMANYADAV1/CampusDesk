@@ -15,10 +15,17 @@ public sealed class AuthController(IAuthService authService) : ControllerBase
         RegisterRequest request,
         CancellationToken cancellationToken)
     {
-        var created = await authService.RegisterAsync(request, cancellationToken);
-        return created
-            ? StatusCode(StatusCodes.Status201Created)
-            : Conflict(new { message = "An account with this email already exists." });
+        var result = await authService.RegisterAsync(request, cancellationToken);
+        return result switch
+        {
+            RegisterStatus.Created => StatusCode(StatusCodes.Status201Created),
+            RegisterStatus.EmailAlreadyExists =>
+                Conflict(new { message = "An account with this email already exists." }),
+            RegisterStatus.TeacherInviteInvalid =>
+                StatusCode(StatusCodes.Status403Forbidden,
+                    new { message = "A valid teacher invitation code is required." }),
+            _ => Problem("The account could not be created.")
+        };
     }
 
     [HttpPost("login")]

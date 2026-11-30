@@ -27,6 +27,7 @@ services:
       ASPNETCORE_HTTP_PORTS: 8080
       ConnectionStrings__DefaultConnection: "Server=db;Port=3306;Database=student_management;User=student_app;Password=${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env};"
       Authentication__Jwt__Key: ${JWT_SIGNING_KEY:?Set JWT_SIGNING_KEY in .env}
+      Authorization__TeacherInviteCode: ${TEACHER_INVITE_CODE:-}
       Database__ApplyMigrationsOnStartup: "true"
     depends_on:
       db:

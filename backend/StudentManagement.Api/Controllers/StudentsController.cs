@@ -2,11 +2,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using StudentManagement.Api.DTOs;
 using StudentManagement.Api.Interfaces;
+using StudentManagement.Api.Models;
 
 namespace StudentManagement.Api.Controllers;
 
 [ApiController]
-[Authorize]
+[Authorize(Roles = UserRoles.Teacher)]
 [Route("api/students")]
 public sealed class StudentsController(IStudentService studentService) : ControllerBase
 {

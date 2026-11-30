@@ -14,5 +14,9 @@ public sealed class AppUser
     [Required]
     public string PasswordHash { get; set; } = string.Empty;
 
+    [Required]
+    [StringLength(20)]
+    public string Role { get; set; } = UserRoles.Student;
+
     public DateTime CreatedAt { get; set; }
 }

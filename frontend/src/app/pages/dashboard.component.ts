@@ -5,6 +5,7 @@ import { forkJoin } from 'rxjs';
 import { CourseService } from '../services/course.service';
 import { EnrollmentService } from '../services/enrollment.service';
 import { StudentService } from '../services/student.service';
+import { AuthService } from '../services/auth.service';
 import { Course, Enrollment, Student } from '../models';
 import { getApiErrorMessage } from '../shared/api-error';
 
@@ -12,6 +13,31 @@ import { getApiErrorMessage } from '../shared/api-error';
   standalone: true,
   imports: [DatePipe, RouterLink],
   template: `
+    @if (!isTeacher) {
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow">STUDENT OVERVIEW</div>
+          <h1>Welcome<span class="heading-period">.</span></h1>
+          <p class="page-subtitle">Browse the courses available in your learning catalog.</p>
+        </div>
+        <a routerLink="/courses" class="btn btn-primary px-3"><i class="bi bi-journal-bookmark me-2"></i>Browse courses</a>
+      </div>
+      @if (error) {
+        <div class="alert alert-danger" role="alert">{{ error }}</div>
+      }
+      <section class="content-card">
+        <div class="card-heading">
+          <div><h2>Course catalog</h2><p>Courses currently available to students</p></div>
+          <a routerLink="/courses" class="text-link">View catalog <i class="bi bi-arrow-up-right"></i></a>
+        </div>
+        @if (loading) {
+          <div class="loading-state"><span class="spinner-border spinner-border-sm"></span>Loading courses...</div>
+        } @else {
+          <div class="stat-value">{{ courses.length }}</div>
+          <div class="stat-foot"><span class="status-dot violet-dot"></span>Available courses</div>
+        }
+      </section>
+    } @else {
     <div class="page-heading">
       <div>
         <div class="eyebrow">OVERVIEW</div>
@@ -97,6 +123,7 @@ import { getApiErrorMessage } from '../shared/api-error';
         </section>
       </div>
     </div>
+    }
   `,
 })
 export class DashboardComponent implements OnInit {
@@ -107,11 +134,16 @@ export class DashboardComponent implements OnInit {
   error = '';
 
   constructor(
+    private readonly auth: AuthService,
     private readonly studentService: StudentService,
     private readonly courseService: CourseService,
     private readonly enrollmentService: EnrollmentService,
     private readonly changeDetector: ChangeDetectorRef,
   ) {}
+
+  get isTeacher(): boolean {
+    return this.auth.role() === 'Teacher';
+  }
 
   get recentStudents(): Student[] {
     return [...this.students]
@@ -120,6 +152,22 @@ export class DashboardComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (!this.isTeacher) {
+      this.courseService.getAll().subscribe({
+        next: (courses) => {
+          this.courses = courses;
+          this.loading = false;
+          this.changeDetector.markForCheck();
+        },
+        error: (error: unknown) => {
+          this.error = getApiErrorMessage(error);
+          this.loading = false;
+          this.changeDetector.markForCheck();
+        },
+      });
+      return;
+    }
+
     forkJoin({
       students: this.studentService.getAll(),
       courses: this.courseService.getAll(),

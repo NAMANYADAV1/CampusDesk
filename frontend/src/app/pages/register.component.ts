@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { ReactiveFormsModule, FormBuilder, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { UserRole } from '../models';
 import { AuthService } from '../services/auth.service';
 import { getApiErrorMessage } from '../shared/api-error';
 
@@ -13,9 +14,22 @@ import { getApiErrorMessage } from '../shared/api-error';
         <a routerLink="/login" class="auth-brand"><span class="brand-mark"><i class="bi bi-mortarboard-fill"></i></span>Campus<span>Desk</span></a>
         <div class="auth-eyebrow">GET STARTED</div>
         <h1>Create your<br>workspace<span class="heading-period">.</span></h1>
-        <p class="auth-copy">Set up an administrator account to manage your academic records.</p>
+        <p class="auth-copy">Create a student account or register as a teacher with an invitation code.</p>
         @if (error) { <div class="alert alert-danger" role="alert">{{ error }}</div> }
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div class="mb-3">
+            <label class="form-label" for="role">Account type</label>
+            <select id="role" class="form-select" formControlName="role">
+              <option value="Student">Student</option>
+              <option value="Teacher">Teacher</option>
+            </select>
+          </div>
+          @if (form.controls.role.value === 'Teacher') {
+            <div class="mb-3">
+              <label class="form-label" for="teacherInviteCode">Teacher invitation code</label>
+              <input id="teacherInviteCode" type="password" class="form-control" formControlName="teacherInviteCode" autocomplete="off" placeholder="Provided by your administrator">
+            </div>
+          }
           <div class="mb-3">
             <label class="form-label" for="email">Email address</label>
             <input id="email" type="email" class="form-control" formControlName="email" autocomplete="email" placeholder="you@example.com" [class.is-invalid]="invalid('email')">
@@ -32,6 +46,7 @@ import { getApiErrorMessage } from '../shared/api-error';
             @else { Create account <i class="bi bi-arrow-right ms-2"></i> }
           </button>
         </form>
+        <p class="form-text mt-3">Teacher accounts require an invitation code from an administrator.</p>
         <p class="auth-switch">Already registered? <a routerLink="/login">Sign in</a></p>
       </section>
       <aside class="auth-art">
@@ -53,6 +68,8 @@ export class RegisterComponent {
   readonly form = this.formBuilder.nonNullable.group({
     email: ['', [Validators.required, Validators.email, Validators.maxLength(254)]],
     password: ['', [Validators.required, Validators.minLength(8), Validators.maxLength(128)]],
+    role: ['Student' as UserRole],
+    teacherInviteCode: [''],
   });
   loading = false;
   error = '';
@@ -74,10 +91,15 @@ export class RegisterComponent {
       return;
     }
 
+    const { email, password, role, teacherInviteCode } = this.form.getRawValue();
+    if (role === 'Teacher' && !teacherInviteCode.trim()) {
+      this.error = 'A teacher invitation code is required. Ask your administrator for it.';
+      return;
+    }
+
     this.loading = true;
     this.error = '';
-    const { email, password } = this.form.getRawValue();
-    this.auth.register(email, password).subscribe({
+    this.auth.register(email, password, role, teacherInviteCode).subscribe({
       next: () => {
         this.loading = false;
         void this.router.navigate(['/login'], { queryParams: { registered: '1' } });
