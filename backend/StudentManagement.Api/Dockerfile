@@ -4,28 +4,20 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 
 WORKDIR /src
 
-# Copy project file
-COPY backend/StudentManagement.Api/*.csproj ./
+COPY *.csproj ./
 
-# Restore dependencies
-RUN dotnet restore StudentManagement.Api.csproj
+RUN dotnet restore
 
-# Copy backend source code
-COPY backend/StudentManagement.Api/ ./
+COPY . .
 
-# Build and publish
-RUN dotnet publish StudentManagement.Api.csproj \
-    --configuration Release \
-    --output /app/publish \
-    --no-restore
-
+RUN dotnet publish -c Release -o /app/publish --no-restore
 
 # RUNTIME STAGE
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 
 WORKDIR /app
 
-COPY --from=build /app/publish ./
+COPY --from=build /app/publish .
 
 ENV ASPNETCORE_HTTP_PORTS=10000
 
