@@ -68,3 +68,15 @@ Content-Type: application/json
 GET {{baseUrl}}/api/enrollments
 Authorization: Bearer {{token}}
 Accept: application/json
+
+###
+
+### Ask the student assistant (use a student token)
+POST {{baseUrl}}/api/chat
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "message": "How do I browse the course catalog?",
+  "history": []
+}

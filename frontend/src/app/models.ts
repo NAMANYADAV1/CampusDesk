@@ -50,4 +50,18 @@ export interface AuthResponse {
   expiresAt: string;
 }
 
+export interface StudentChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+export interface StudentChatRequest {
+  message: string;
+  history: StudentChatMessage[];
+}
+
+export interface StudentChatResponse {
+  reply: string;
+}
+
 export type UserRole = 'Teacher' | 'Student';

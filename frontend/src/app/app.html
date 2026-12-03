@@ -18,6 +18,11 @@
         <a routerLink="/courses" routerLinkActive="active">
           <i class="bi bi-journal-bookmark"></i><span>{{ auth.role() === 'Teacher' ? 'Courses' : 'Course catalog' }}</span>
         </a>
+        @if (auth.role() === 'Student') {
+        <a routerLink="/chat" routerLinkActive="active">
+          <i class="bi bi-chat-dots"></i><span>Ask assistant</span>
+        </a>
+        }
         @if (auth.role() === 'Teacher') {
         <a routerLink="/enrollments" routerLinkActive="active">
           <i class="bi bi-card-checklist"></i><span>Enrollments</span>
