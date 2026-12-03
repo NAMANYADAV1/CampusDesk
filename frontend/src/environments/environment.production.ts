@@ -1,3 +1,4 @@
 export const environment = {
-  apiBaseUrl: '/api',
+  apiBaseUrl: 'https://campusdesk-api-cbum.onrender.com/api',
+   production: true
 };
