@@ -1,0 +1,9 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://campusdesk-api-cbum.onrender.com/api/:path*"
+    }
+  ]
+}
