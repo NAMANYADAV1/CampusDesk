@@ -46,8 +46,15 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     });
 
 builder.Services.AddAuthorization();
+var allowedOrigins = new[]
+{
+    "http://localhost:4200",
+    "http://localhost:52139",
+    "https://campusdesk-frontend-tau.vercel.app"
+};
+
 builder.Services.AddCors(options => options.AddPolicy("Frontend", policy =>
-    policy.WithOrigins("http://localhost:4200", "http://localhost:52139")
+    policy.WithOrigins(allowedOrigins)
         .AllowAnyHeader()
         .AllowAnyMethod()));
 
