@@ -19,7 +19,7 @@ const maxHistoryMessageLength = 8000;
       <div>
         <div class="eyebrow">STUDENT SUPPORT</div>
         <h1>Ask CampusDesk<span class="heading-period">.</span></h1>
-        <p class="page-subtitle">Get help with CampusDesk or ask for general student guidance.</p>
+        <p class="page-subtitle">Ask about CampusDesk courses, students, enrollments, and how to use the app.</p>
       </div>
     </div>
 
@@ -126,9 +126,9 @@ export class ChatComponent implements OnDestroy {
   readonly messages: DisplayMessage[] = [
     {
       role: 'assistant',
-      content: 'Hi! I’m the CampusDesk assistant. What can I help you with?',
+      content: 'Hi! I’m the CampusDesk assistant. Ask me about courses, student management, enrollments, or using the app.',
       formattedContent: this.formatAssistantMessage(
-        'Hi! I’m the CampusDesk assistant. What can I help you with?',
+        'Hi! I’m the CampusDesk assistant. Ask me about courses, student management, enrollments, or using the app.',
       ),
     },
   ];
